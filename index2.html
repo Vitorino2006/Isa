@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>6 meses, Isabel 🌷 — diario botánico</title>
+
+<script src="https://cdn.tailwindcss.com"></script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Caveat:wght@500;600;700&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    /* atmosphere gradient tokens */
+    --sky-top: #C7D4EA;
+    --sky-lilac: #D8C6E0;
+    --peach: #F1C49C;
+    --dusty-rose: #DD8FA0;
+    --warm-orange: #D67C50;
+    --dusk-deep: #6A3B54;
+    --dusk-end: #615E6F; 
+
+    /* paper / botanical tokens */
+    --kraft: #C9A87E;
+    --kraft-dark: #A9835A;
+    --paper: #F4ECDB;
+    --paper-edge: #E6D9BC;
+    --moss: #6C7A52;
+    --moss-deep: #4E5B3B;
+    --terracotta: #B96B47;
+    --ink: #4A3B2A;
+    --ink-soft: rgba(74,59,42,0.75);
+  }
+
+  *{ box-sizing: border-box; }
+  html{ scroll-behavior: smooth; }
+
+  body{
+    font-family: 'Poppins', sans-serif;
+    color: var(--ink);
+    margin:0;
+    position: relative;
+    overflow-x: hidden;
+    /* Fondo estático fluido */
+    background: linear-gradient(180deg,
+      var(--sky-top)     0%,
+      var(--sky-lilac)   13%,
+      var(--peach)        30%,
+      var(--dusty-rose)   48%,
+      var(--warm-orange)  66%,
+      var(--dusk-deep)    84%,
+      var(--dusk-end)     100%
+    );
+  }
+
+  .font-display{ font-family: 'Playfair Display', serif; }
+  .font-hand{ font-family: 'Caveat', cursive; }
+
+  /* ---------------- petals (Optimizados en cantidad) ---------------- */
+  #petal-canvas{ position: fixed; inset:0; pointer-events:none; z-index: 45; overflow:hidden; }
+  .petal{
+    position:absolute; top:-6%;
+    border-radius: 60% 0 60% 0;
+    opacity: 0.8;
+    transform: translateZ(0);
+    will-change: transform;
+    animation-name: fall;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+  }
+  @keyframes fall{
+    0%   { transform: translate3d(0, -10vh, 0) rotate(0deg); }
+    50%  { transform: translate3d(18px, 50vh, 0) rotate(160deg); }
+    100% { transform: translate3d(-14px, 112vh, 0) rotate(340deg); }
+  }
+
+  /* ---------------- clouds globales ---------------- */
+  .cloud-layer{
+    position:absolute; 
+    top:0; left:0; width:100%; height:100%;
+    overflow:hidden; pointer-events:none; z-index: 2;
+  }
+  .cloud{
+    position:absolute;
+    animation-name: drift;
+    animation-timing-function: ease-in-out;
+    animation-iteration-count: infinite;
+    transform: translateZ(0);
+    will-change: transform;
+    pointer-events: none;
+  }
+  @keyframes drift{
+    0%   { transform: translate3d(0, 0, 0); }
+    50%  { transform: translate3d(38px, 0, 0); }
+    100% { transform: translate3d(0, 0, 0); }
+  }
+
+  /* ---------------- floating paper sheets (Clip-path optimizado) ---------------- */
+  .sheet{
+    background: rgba(255,253,248,0.98);
+    box-shadow: 0 20px 40px -15px rgba(40,25,35,0.3);
+  }
+  /* Polígono simplificado a la mitad para evitar lag de renderizado */
+  .sheet-torn{
+    clip-path: polygon(
+      0% 2%, 8% 0%, 16% 2%, 24% 0%, 32% 2%, 40% 0%, 48% 2%, 56% 0%, 64% 2%, 
+      72% 0%, 80% 2%, 88% 0%, 96% 2%, 100% 0%,
+      100% 98%, 92% 100%, 84% 98%, 76% 100%, 68% 98%, 60% 100%, 52% 98%, 
+      44% 100%, 36% 98%, 28% 100%, 20% 98%, 12% 100%, 4% 98%, 0% 100%
+    );
+  }
+
+  .eyebrow{
+    font-family: 'Caveat', cursive; font-size: 1.4rem;
+    color: var(--terracotta); transform: rotate(-2deg); display: inline-block;
+  }
+
+  /* ---------------- polaroid & scratch effect ---------------- */
+  .polaroid{
+    background: #FFFDF8;
+    padding: 12px 12px 40px 12px;
+    box-shadow: 0 8px 20px -8px rgba(74,59,42,0.3);
+    position: relative;
+    transition: transform .3s ease, box-shadow .3s ease;
+  }
+  .polaroid-img-wrapper {
+    position: relative; width: 100%; height: 190px;
+    background: var(--paper-edge);
+  }
+  .polaroid-img-wrapper img {
+    display:block; width:100%; height:100%; object-fit:cover;
+    filter: sepia(0.12) saturate(1.05);
+  }
+  .scratch-canvas {
+    position: absolute; top: 0; left: 0;
+    width: 100%; height: 100%;
+    z-index: 10; cursor: crosshair; touch-action: none;
+    transition: opacity 0.4s ease; /* Para desaparecer suavemente */
+  }
+  .polaroid .tag{
+    font-family:'Caveat', cursive; text-align:center;
+    color: var(--ink); font-size: 1.15rem; margin-top: 8px;
+  }
+  .polaroid:hover{
+    transform: scale(1.05) rotate(0deg) !important;
+    box-shadow: 0 15px 30px -10px rgba(74,59,42,0.4);
+    z-index: 10;
+  }
+  .washi{
+    position:absolute; width: 70px; height: 24px; opacity: 0.85;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.15); z-index: 20;
+  }
+  .washi::after{
+    content:""; position:absolute; inset:0;
+    background: repeating-linear-gradient(135deg, rgba(255,255,255,0.25) 0 4px, transparent 4px 8px);
+  }
+
+  /* ---------------- tulip greenhouse ---------------- */
+  .tulip-card{ cursor:pointer; transition: transform .3s ease; background:transparent; border:0; }
+  .tulip-card:hover{ transform: translateY(-8px); }
+  .tulip-photo{
+    height: 150px; width: auto; object-fit: contain;
+    filter: drop-shadow(0 10px 10px rgba(74,59,42,0.3));
+    transition: transform .3s ease;
+  }
+  .tulip-card:hover .tulip-photo{ transform: scale(1.06) rotate(-2deg); }
+
+  /* ---------------- modal ---------------- */
+  .modal-overlay{
+    position: fixed; inset:0; background: rgba(40,25,35,0.5);
+    display:flex; align-items:center; justify-content:center;
+    z-index: 100; opacity:0; pointer-events:none; transition: opacity .3s ease;
+  }
+  .modal-overlay.active{ opacity:1; pointer-events:auto; }
+  .modal-card{
+    background: var(--paper); max-width: 440px; width: 90%;
+    padding: 34px 30px; box-shadow: 0 25px 60px -15px rgba(0,0,0,0.4);
+    transform: translateY(20px) scale(0.96);
+    transition: transform .35s cubic-bezier(.2,.8,.2,1);
+    border-top: 4px solid var(--moss);
+    clip-path: polygon(1% 2%, 20% 0%, 45% 1.5%, 70% 0%, 99% 2%, 100% 30%, 99% 60%, 100% 98%, 75% 100%, 50% 99%, 25% 100%, 0% 98%, 1% 60%);
+  }
+  .modal-overlay.active .modal-card{ transform: translateY(0) scale(1); }
+  #secret-modal-overlay.active > div { transform: scale(1) !important; }
+
+  /* ---------------- envelope ---------------- */
+  .envelope-wrap{ position:relative; }
+  .envelope{
+    position: relative; width: 320px; max-width: 90vw; height: 210px;
+    margin: 0 auto; cursor: pointer;
+  }
+  .envelope-body{
+    position:absolute; inset:0; border-radius: 6px; overflow: hidden;
+    background-image: url("sobre-cuerpo.jpg"); background-size: cover; background-position: center;
+    box-shadow: 0 15px 35px -10px rgba(40,25,35,0.4); z-index: 1;
+  }
+  .envelope-flap{
+    position:absolute; top:0; left:0; width:100%; height:auto; display:block;
+    filter: drop-shadow(0 6px 10px rgba(40,25,35,0.3)); z-index: 3; pointer-events: none;
+  }
+  .seal{
+    position:absolute; top:52%; left:50%; transform:translate(-50%,-50%);
+    width: 160px; height: 160px; z-index: 4;
+    transition: opacity .4s ease, transform .4s ease;
+    filter: drop-shadow(0 4px 8px rgba(0,0,0,0.3));
+  }
+  .envelope.open .seal{ opacity:0; transform:translate(-50%,-50%) scale(0.6) rotate(12deg); pointer-events:none; }
+
+  .letter-paper{
+    position:absolute; left:6%; bottom:-16px; width:88%;
+    background: #FFFDF6; background-image: radial-gradient(rgba(74,59,42,0.03) 1px, transparent 1px);
+    background-size: 6px 6px; padding: 24px 22px;
+    max-height: 0; overflow:hidden; opacity:0; box-shadow: 0 -8px 25px rgba(0,0,0,0.1);
+    transition: max-height .7s ease .1s, opacity .5s ease .1s, transform .7s ease .1s;
+    transform: translateY(0); z-index: 5;
+  }
+  .envelope.open .letter-paper{ max-height: 620px; opacity:1; transform: translateY(-46px); }
+
+  .hero-underline{ width:100px; height:2px; background: var(--terracotta); margin: 18px auto 0; }
+
+  /* ---------------- music toggle ---------------- */
+  .music-toggle{
+    width: 54px; height: 54px; border-radius: 50%;
+    background: var(--moss); box-shadow: 0 10px 20px -6px rgba(40,25,35,0.5);
+    display:flex; align-items:center; justify-content:center;
+    color:#fff; font-size: 1.3rem; cursor:pointer; transition: transform .3s ease; border: none;
+  }
+  .music-toggle.playing{ animation: pulse-ring 2s ease-in-out infinite; }
+  @keyframes pulse-ring{
+    0%,100%{ box-shadow: 0 10px 20px -6px rgba(40,25,35,0.5), 0 0 0 0 rgba(108,122,82,0.5); }
+    50%{ box-shadow: 0 10px 20px -6px rgba(40,25,35,0.5), 0 0 0 10px rgba(108,122,82,0); }
+  }
+
+  /* ---------------- campo final ---------------- */
+  .field-image {
+    width: 100%; height: auto; display: block;
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 15%, black 100%);
+    mask-image: linear-gradient(to bottom, transparent 0%, black 15%, black 100%);
+  }
+  .hotspot{
+    position:absolute; width: 26px; height: 26px; border-radius: 50%;
+    background: rgba(255,255,255,0.55); border: 2px solid rgba(255,255,255,0.9);
+    cursor:pointer; animation: glow-pulse 2.4s ease-in-out infinite; z-index: 5;
+  }
+  @keyframes glow-pulse{
+    0%,100%{ box-shadow: 0 0 0 0 rgba(255,255,255,0.6); }
+    50%{ box-shadow: 0 0 0 14px rgba(255,255,255,0); }
+  }
+  .field-note{
+    position:absolute; max-width: 220px; background: #FFFDF6;
+    padding: 16px 16px 20px; font-family: 'Caveat', cursive; font-size: 1.15rem; color: var(--ink);
+    line-height: 1.3; box-shadow: 0 14px 30px -10px rgba(0,0,0,0.3);
+    opacity: 0; pointer-events:none; transform: translateY(8px) scale(0.95);
+    transition: opacity .3s ease, transform .3s ease; z-index: 50;
+  }
+  .field-note.active{ opacity:1; pointer-events:auto; transform: translateY(0) scale(1); }
+  .field-note .close-note{
+    position:absolute; top:4px; right:8px; font-family: 'Poppins', sans-serif;
+    font-size: 0.7rem; color: var(--ink-soft); cursor:pointer;
+  }
+
+  .section-pad{ padding-left: 1.25rem; padding-right: 1.25rem; }
+</style>
+</head>
+
+<body>
+
+<div id="petal-canvas" aria-hidden="true"></div>
+
+<!-- Nube Nala -->
+<button id="secret-nala-btn" class="cloud absolute z-[60] cursor-pointer bg-transparent border-none outline-none pointer-events-auto" style="top: 56%; left: 75%; width: 320px; animation-duration: 35s; opacity: 0.85;" aria-label="Sorpresa secreta">
+  <div class="relative w-full h-full">
+    <img src="nube2.png" alt="" class="w-full h-auto object-contain">
+    <img src="secret-nala.png" alt="Silueta Secreta" class="absolute w-12 h-auto bottom-[22%] left-[45%] transform -translate-x-1/2 opacity-90 transition-transform hover:scale-110">
+  </div>
+</button>
+
+<div class="cloud-layer" aria-hidden="true">
+  <img src="nube1.png" alt="" class="cloud" style="top: 2%; left: -5%; width: 450px; animation-duration: 28s; opacity: 0.85;">
+  <img src="nube2.png" alt="" class="cloud" style="top: 10%; left: 60%; width: 550px; animation-duration: 38s; animation-delay: -5s; opacity: 0.6;">
+  <img src="nube1.png" alt="" class="cloud" style="top: 38%; left: 65%; width: 400px; animation-duration: 32s; animation-delay: -18s; opacity: 0.8;">
+  <img src="nube1.png" alt="" class="cloud" style="top: 52%; left: -10%; width: 500px; animation-duration: 45s; animation-delay: -25s; opacity: 0.4;">
+  <img src="nube1.png" alt="" class="cloud" style="top: 76%; left: 15%; width: 380px; animation-duration: 29s; animation-delay: -8s; opacity: 0.6;">
+</div>
+
+<div class="fixed bottom-6 right-6 z-[60]">
+  <button class="music-toggle" id="music-toggle" aria-label="Reproducir música de fondo">🎵</button>
+</div>
+<audio id="bg-music" loop preload="auto">
+  <source src="musica.mp3" type="audio/mpeg">
+</audio>
+
+<!-- ============ HERO ============ -->
+<section class="relative min-h-screen flex flex-col items-center justify-center text-center px-6 py-20 overflow-hidden">
+  <div class="relative z-10 sheet sheet-torn px-8 sm:px-14 py-12 max-w-2xl mx-4">
+    <span class="eyebrow">nuestro diario botánico</span>
+    <h1 class="font-display italic text-3xl sm:text-5xl leading-tight mt-4">
+      Para la boba más linda,<br class="hidden sm:block"> de parte de tu bobo favorito
+    </h1>
+    <div class="hero-underline"></div>
+    <p class="mt-8 max-w-xl mx-auto text-sm sm:text-base text-[var(--ink-soft)] leading-relaxed">
+      Isabel, seis meses después seguimos anotando cositas en este cuaderno imaginario:
+      fotos pegadas con cinta, flores prensadas y una carta que te espera al final. 🌿
+    </p>
+
+    <!-- CONTADOR AL 16 DE ENERO DE 2026 -->
+    <div class="mt-8 pt-6 border-t border-[var(--paper-edge)]">
+      <span class="font-hand text-2xl text-[var(--terracotta)]">Llevamos juntos...</span>
+      <div id="love-counter" class="flex justify-center gap-4 mt-3 text-[var(--ink)] font-display italic text-xl sm:text-3xl">
+        <div class="flex flex-col"><span id="counter-days" class="font-bold">00</span><span class="text-[10px] font-sans not-italic uppercase tracking-widest text-[var(--ink-soft)] mt-1">Días</span></div>
+        <div class="flex flex-col"><span id="counter-hours" class="font-bold">00</span><span class="text-[10px] font-sans not-italic uppercase tracking-widest text-[var(--ink-soft)] mt-1">Horas</span></div>
+        <div class="flex flex-col"><span id="counter-minutes" class="font-bold">00</span><span class="text-[10px] font-sans not-italic uppercase tracking-widest text-[var(--ink-soft)] mt-1">Min</span></div>
+        <div class="flex flex-col"><span id="counter-seconds" class="font-bold">00</span><span class="text-[10px] font-sans not-italic uppercase tracking-widest text-[var(--ink-soft)] mt-1">Seg</span></div>
+      </div>
+    </div>
+  </div>
+
+  <a href="#recuerdos" class="relative z-10 mt-10 inline-flex items-center gap-2 text-sm text-[var(--moss-deep)] hover:text-[var(--terracotta)] transition-colors">
+    <span class="font-hand text-lg">baja despacito</span>
+    <span class="animate-bounce">↓</span>
+  </a>
+</section>
+
+<!-- ============ GALERÍA DE POLAROIDS ============ -->
+<section id="recuerdos" class="relative section-pad py-20 z-10 group">
+  <div class="sheet sheet-torn max-w-5xl mx-auto px-6 sm:px-10 py-16 relative">
+    <div class="text-center mb-16">
+      <span class="eyebrow">páginas del cuaderno</span>
+      <h2 class="font-display text-3xl sm:text-4xl mt-2">Nuestras fotos, nuestros meses</h2>
+      <p class="mt-3 text-[var(--ink-soft)] font-hand text-xl">✨ ¡Pasa el dedo por las fotos para descubrirlas! ✨</p>
+    </div>
+
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-x-8 gap-y-14">
+      <div class="polaroid" style="transform: rotate(-4deg);">
+        <span class="washi" style="background:var(--dusty-rose); top:-14px; left:20%; transform:rotate(-8deg);"></span>
+        <div class="polaroid-img-wrapper">
+          <img src="foto1.jpeg" alt="Recuerdo">
+          <canvas class="scratch-canvas"></canvas>
+        </div>
+        <p class="tag">el primer día</p>
+      </div>
+      <div class="polaroid" style="transform: rotate(3deg);">
+        <span class="washi" style="background:var(--moss); top:-14px; left:30%; transform:rotate(6deg);"></span>
+        <div class="polaroid-img-wrapper">
+          <img src="foto2.jpeg" alt="Recuerdo">
+          <canvas class="scratch-canvas"></canvas>
+        </div>
+        <p class="tag">tu risa favorita</p>
+      </div>
+      <div class="polaroid" style="transform: rotate(-2deg);">
+        <span class="washi" style="background:var(--terracotta); top:-14px; left:15%; transform:rotate(-4deg);"></span>
+        <div class="polaroid-img-wrapper">
+          <img src="foto3.jpeg" alt="Recuerdo">
+          <canvas class="scratch-canvas"></canvas>
+        </div>
+        <p class="tag"></p>
+      </div>
+      <div class="polaroid" style="transform: rotate(4deg);">
+        <span class="washi" style="background:var(--dusty-rose); top:-14px; left:25%; transform:rotate(7deg);"></span>
+        <div class="polaroid-img-wrapper">
+          <img src="foto4.jpeg" alt="Recuerdo">
+          <canvas class="scratch-canvas"></canvas>
+        </div>
+        <p class="tag">ese día perfecto</p>
+      </div>
+      <div class="polaroid" style="transform: rotate(2deg);">
+        <span class="washi" style="background:var(--moss); top:-14px; left:20%; transform:rotate(-5deg);"></span>
+        <div class="polaroid-img-wrapper">
+          <img src="foto5.jpeg" alt="Recuerdo">
+          <canvas class="scratch-canvas"></canvas>
+        </div>
+        <p class="tag"></p>
+      </div>
+      <div class="polaroid" style="transform: rotate(-3deg);">
+        <span class="washi" style="background:var(--terracotta); top:-14px; left:30%; transform:rotate(5deg);"></span>
+        <div class="polaroid-img-wrapper">
+          <img src="foto6.jpeg" alt="Recuerdo">
+          <canvas class="scratch-canvas"></canvas>
+        </div>
+        <p class="tag">mi favorita de todas</p>
+      </div>
+      <div class="polaroid" style="transform: rotate(3deg);">
+        <span class="washi" style="background:var(--dusty-rose); top:-14px; left:18%; transform:rotate(-6deg);"></span>
+        <div class="polaroid-img-wrapper">
+          <img src="foto7.jpeg" alt="Recuerdo">
+          <canvas class="scratch-canvas"></canvas>
+        </div>
+        <p class="tag"></p>
+      </div>
+      <div class="polaroid" style="transform: rotate(-4deg);">
+        <span class="washi" style="background:var(--moss); top:-14px; left:28%; transform:rotate(4deg);"></span>
+        <div class="polaroid-img-wrapper">
+          <img src="foto8.jpeg" alt="Recuerdo">
+          <canvas class="scratch-canvas"></canvas>
+        </div>
+        <p class="tag">hasta el próximo capítulo</p>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap justify-center gap-x-8 gap-y-14 mt-14 max-w-4xl mx-auto">
+      <div class="polaroid w-[45%] sm:w-[22%] max-w-[220px]" style="transform: rotate(2deg);">
+        <span class="washi" style="background:var(--terracotta); top:-14px; left:22%; transform:rotate(-4deg);"></span>
+        <div class="polaroid-img-wrapper">
+          <img src="foto9.jpeg" alt="Recuerdo">
+          <canvas class="scratch-canvas"></canvas>
+        </div>
+        <p class="tag">momentos inolvidables</p>
+      </div>
+      <div class="polaroid w-[45%] sm:w-[22%] max-w-[220px]" style="transform: rotate(-3deg);">
+        <span class="washi" style="background:var(--dusty-rose); top:-14px; left:26%; transform:rotate(5deg);"></span>
+        <div class="polaroid-img-wrapper">
+          <img src="foto10.jpeg" alt="Recuerdo">
+          <canvas class="scratch-canvas"></canvas>
+        </div>
+        <p class="tag">cada segundo cuenta</p>
+      </div>
+      <div class="polaroid w-[45%] sm:w-[22%] max-w-[220px]" style="transform: rotate(4deg);">
+        <span class="washi" style="background:var(--moss); top:-14px; left:16%; transform:rotate(-5deg);"></span>
+        <div class="polaroid-img-wrapper">
+          <img src="foto11.jpeg" alt="Recuerdo">
+          <canvas class="scratch-canvas"></canvas>
+        </div>
+        <p class="tag">juntos en esto</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ INVERNADERO DE TULIPANES ============ -->
+<section id="invernadero" class="relative section-pad py-20 z-10">
+  <div class="sheet sheet-torn max-w-3xl mx-auto px-6 sm:px-14 py-14">
+    <div class="text-center mb-14 max-w-xl mx-auto">
+      <span class="eyebrow">tu invernadero</span>
+      <h2 class="font-display text-3xl sm:text-4xl mt-2">Tres tulipanes, tres razones</h2>
+      <p class="mt-4 text-sm text-[var(--ink-soft)]">Toca cada tulipán para descubrir su significado.</p>
+    </div>
+    <div class="flex flex-wrap justify-center items-end gap-10 sm:gap-16">
+      <button class="tulip-card flex flex-col items-center gap-3" data-tulip="rojo">
+        <img src="tulipan-rojo.png" alt="Tulipán rojo" class="tulip-photo">
+        <span class="font-hand text-xl">Rojo</span>
+      </button>
+      <button class="tulip-card flex flex-col items-center gap-3" data-tulip="amarillo">
+        <img src="tulipan-amarrillo_2.png" alt="Tulipán amarillo" class="tulip-photo">
+        <span class="font-hand text-xl">Amarillo</span>
+      </button>
+      <button class="tulip-card flex flex-col items-center gap-3" data-tulip="blanco">
+        <img src="tulipan-blanco.png" alt="Tulipán blanco" class="tulip-photo">
+        <span class="font-hand text-xl">Blancos</span>
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ LA CARTA ============ -->
+<section id="carta" class="relative section-pad py-24 flex flex-col items-center z-10">
+  <div class="sheet sheet-torn px-8 sm:px-14 py-12 mb-14 max-w-xl mx-4 text-center">
+    <span class="eyebrow">para ti</span>
+    <h2 class="font-display text-3xl sm:text-4xl mb-3 mt-2">Una carta antes de cerrar el diario</h2>
+    <p class="text-sm text-[var(--ink-soft)]">Toca el sobre para abrirlo</p>
+  </div>
+
+  <div class="envelope-wrap w-full">
+    <div class="envelope" id="envelope">
+      <div class="envelope-body"></div>
+      <img class="envelope-flap" src="sobre-solapa.png" alt="">
+      <img class="seal" src="sello-g.png" alt="Sello">
+      <div class="letter-paper">
+        <p class="font-display italic text-lg mb-3 text-center">Mi Isabel,</p>
+        <p class="text-sm leading-relaxed text-[var(--ink-soft)]">
+          Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor
+          incididunt ut labore et dolore magna aliqua.
+        </p>
+        <p class="font-hand text-xl mt-5 text-right">Con todo mi cariño, tu bobo 💌</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CAMPO DE TULIPANES FINAL ============ -->
+<section class="relative w-full z-10" id="campo">
+  <div class="relative w-full max-w-[1920px] mx-auto">
+    <img src="campo-tulipanes.jpg" alt="Campo de tulipanes" class="field-image">
+    
+    <div class="absolute top-8 sm:top-16 left-0 w-full text-center px-6 z-10 pointer-events-none">
+      <span class="font-hand text-2xl text-white drop-shadow-md">nuestro jardín, seis meses después</span>
+      <h2 class="font-display italic text-3xl sm:text-5xl text-white drop-shadow-lg mt-2">Explora el campo</h2>
+      <p class="text-white/85 text-sm mt-3 max-w-md mx-auto drop-shadow">Toca los puntitos que brillan entre las flores</p>
+    </div>
+
+    <!-- Hotspots -->
+    <div class="hotspot" style="top:42%; left:22%;" data-note="Aquí, entre tulipanes, es donde quiero seguir plantando recuerdos contigo."></div>
+    <div class="hotspot" style="top:58%; left:48%;" data-note="Cada mes contigo se siente como una flor nueva abriéndose."></div>
+    <div class="hotspot" style="top:38%; left:70%;" data-note="Gracias por seis meses llenos de color, boba."></div>
+    <div class="hotspot" style="top:68%; left:78%;" data-note="Espero que este campo sea solo el comienzo de muchos más."></div>
+
+    <div class="field-note" id="field-note">
+      <span class="close-note" id="field-note-close">cerrar ✕</span>
+      <p id="field-note-text"></p>
+    </div>
+
+    <div class="absolute bottom-6 sm:bottom-10 left-0 w-full flex justify-center z-10 px-4">
+      <div class="sheet sheet-torn px-8 py-5 max-w-md text-center">
+        <p class="text-[1.1rem] text-[var(--ink)] font-hand font-semibold">seis meses, e innumerables tulipanes por venir 🌷</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ MODALS ============ -->
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal-card">
+    <h3 class="font-display text-2xl mb-3" id="modal-title"></h3>
+    <p class="text-sm leading-relaxed text-[var(--ink-soft)]" id="modal-text"></p>
+    <button id="modal-close" class="mt-6 text-xs uppercase tracking-widest text-[var(--moss-deep)] hover:text-[var(--terracotta)]">Cerrar</button>
+  </div>
+</div>
+
+<div class="modal-overlay" id="secret-modal-overlay" style="z-index: 999;">
+  <div class="bg-[#FFFDF8] p-4 pb-6 shadow-2xl rounded-sm max-w-[90vw] sm:max-w-sm transform scale-95 transition-all duration-300 relative border-[12px] border-white text-center">
+    <button id="secret-modal-close" class="absolute -top-4 -right-4 bg-[var(--terracotta)] text-white w-8 h-8 rounded-full flex items-center justify-center text-sm shadow-md hover:bg-[var(--dusk-deep)] transition-colors z-50 font-sans font-bold">✕</button>
+    <img src="boba.jpeg" alt="Foto Secreta Boba" class="max-h-[60vh] w-auto object-contain mx-auto rounded-sm shadow-inner">
+    <p class="font-hand text-3xl mt-4 text-[var(--ink)]">¡Te encontré! Mi boba hermosa 🥰</p>
+  </div>
+</div>
+
+<script>
+  // ---------------- Lógica para raspar fotos OPTIMIZADA PARA RENDIMIENTO ----------------
+  function initScratchCards() {
+    const wrappers = document.querySelectorAll('.polaroid-img-wrapper');
+    
+    wrappers.forEach(wrapper => {
+      const canvas = wrapper.querySelector('.scratch-canvas');
+      if(!canvas) return;
+      const ctx = canvas.getContext('2d');
+
+      canvas.width = wrapper.offsetWidth;
+      canvas.height = wrapper.offsetHeight;
+
+      ctx.fillStyle = '#E6D9BC';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.font = '600 24px Caveat';
+      ctx.fillStyle = '#6A3B54';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('Ráscame ✨', canvas.width / 2, canvas.height / 2);
+
+      let isDrawing = false;
+      let scratchCounter = 0; // Contador para saber cuánto se ha rascado
+      let isDestroyed = false; // Flag para saber si ya lo borramos
+
+      function getPointerPos(e) {
+        const rect = canvas.getBoundingClientRect();
+        return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+      }
+
+      function scratch(e) {
+        if (!isDrawing || isDestroyed) return;
+        const pos = getPointerPos(e);
+        
+        ctx.globalCompositeOperation = 'destination-out';
+        ctx.beginPath();
+        ctx.arc(pos.x, pos.y, 35, 0, Math.PI * 2);
+        ctx.fill();
+
+        scratchCounter++;
+        
+        // ¡LA MAGIA DE LA OPTIMIZACIÓN! 
+        // Si el usuario ya rascó bastante, borramos el canvas por completo para liberar la RAM
+        if(scratchCounter > 60) {
+          isDestroyed = true;
+          canvas.style.opacity = '0';
+          setTimeout(() => { canvas.remove(); }, 400); // Lo eliminamos del código HTML
+        }
+      }
+
+      canvas.addEventListener('pointerdown', (e) => {
+        if(isDestroyed) return;
+        isDrawing = true;
+        canvas.setPointerCapture(e.pointerId);
+        scratch(e);
+      });
+      
+      // Se añade "passive: true" para que el evento no bloquee el scroll del navegador
+      canvas.addEventListener('pointermove', scratch, { passive: true });
+      
+      canvas.addEventListener('pointerup', (e) => {
+        isDrawing = false;
+        if(!isDestroyed) canvas.releasePointerCapture(e.pointerId);
+      });
+    });
+  }
+  window.addEventListener('load', initScratchCards);
+
+  // ---------------- Petals (Cantidad reducida para mejor scroll) ----------------
+  (function(){
+    const canvas = document.getElementById('petal-canvas');
+    const colors = ['#DD8FA0', '#FBF6EA', '#E8C368'];
+    const count = window.innerWidth < 640 ? 15 : 20; // Reducido drásticamente
+
+    for(let i=0; i<count; i++){
+      const p = document.createElement('div');
+      p.className = 'petal';
+      const size = 7 + Math.random()*9;
+      p.style.width = size + 'px';
+      p.style.height = size * 0.75 + 'px';
+      p.style.left = Math.random()*100 + 'vw';
+      p.style.background = colors[Math.floor(Math.random()*colors.length)];
+      p.style.animationDuration = (11 + Math.random()*9) + 's';
+      p.style.animationDelay = (Math.random()*10) + 's';
+      canvas.appendChild(p);
+    }
+  })();
+
+  // ---------------- Contador de Amor Dinámico ----------------
+  function updateLoveCounter() {
+    // Apuntando al 16 de enero de 2026 estricto.
+    const startDate = new Date("2026-01-16T00:00:00"); 
+    const now = new Date();
+    const diff = now - startDate;
+
+    if (diff < 0) return;
+
+    const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+    const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+    const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+    const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+
+    document.getElementById('counter-days').textContent = days;
+    document.getElementById('counter-hours').textContent = String(hours).padStart(2, '0');
+    document.getElementById('counter-minutes').textContent = String(minutes).padStart(2, '0');
+    document.getElementById('counter-seconds').textContent = String(seconds).padStart(2, '0');
+  }
+  setInterval(updateLoveCounter, 1000);
+  updateLoveCounter();
+
+  // ---------------- Resto de la lógica (Modal, Sobre, Audio) ----------------
+  const tulipData = {
+    rojo: { title: 'Tulipán Rojo', text: 'El rojo representa el cariño...' },
+    amarillo: { title: 'Tulipán Amarillo', text: 'El amarillo es alegría y sol...' },
+    blanco: { title: 'Tulipán Blanco', text: 'El blanco simboliza la pureza...' }
+  };
+  const overlay = document.getElementById('modal-overlay');
+  const modalTitle = document.getElementById('modal-title');
+  const modalText = document.getElementById('modal-text');
+
+  document.querySelectorAll('.tulip-card').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const data = tulipData[btn.getAttribute('data-tulip')];
+      modalTitle.textContent = data.title;
+      modalText.textContent = data.text;
+      overlay.classList.add('active');
+    });
+  });
+  function closeModal(){ overlay.classList.remove('active'); }
+  document.getElementById('modal-close').addEventListener('click', closeModal);
+  overlay.addEventListener('click', (e)=>{ if(e.target===overlay) closeModal(); });
+
+  const envelope = document.getElementById('envelope');
+  envelope.addEventListener('click', () => envelope.classList.add('open'));
+
+  const bgMusic = document.getElementById('bg-music');
+  const musicToggle = document.getElementById('music-toggle');
+  let playing = false;
+  musicToggle.addEventListener('click', ()=>{
+    playing ? bgMusic.pause() : bgMusic.play();
+    playing = !playing;
+    musicToggle.textContent = playing ? '⏸' : '🎵';
+    musicToggle.classList.toggle('playing', playing);
+  });
+
+  const fieldNote = document.getElementById('field-note');
+  const fieldNoteText = document.getElementById('field-note-text');
+  document.querySelectorAll('.hotspot').forEach(hs=>{
+    hs.addEventListener('click', ()=>{
+      fieldNoteText.textContent = hs.getAttribute('data-note');
+      fieldNote.style.top = hs.style.top;
+      fieldNote.style.left = hs.style.left;
+      fieldNote.classList.add('active');
+    });
+  });
+  document.getElementById('field-note-close').addEventListener('click', ()=>fieldNote.classList.remove('active'));
+
+  const secretBtn = document.getElementById('secret-nala-btn');
+  const secretOverlay = document.getElementById('secret-modal-overlay');
+  const secretClose = document.getElementById('secret-modal-close');
+  if(secretBtn && secretOverlay && secretClose) {
+    secretBtn.addEventListener('click', () => secretOverlay.classList.add('active'));
+    secretClose.addEventListener('click', () => secretOverlay.classList.remove('active'));
+    secretOverlay.addEventListener('click', (e) => { if(e.target === secretOverlay) secretOverlay.classList.remove('active'); });
+  }
+</script>
+</body>
+</html>
