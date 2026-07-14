@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>6 meses, Isabel 🌷 — diario botánico</title>
+
+<script src="https://cdn.tailwindcss.com"></script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Caveat:wght@500;600;700&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    /* atmosphere gradient tokens */
+    --sky-top: #C7D4EA;
+    --sky-lilac: #D8C6E0;
+    --peach: #F1C49C;
+    --dusty-rose: #DD8FA0;
+    --warm-orange: #D67C50;
+    --dusk-deep: #6A3B54;
+    --dusk-end: #615E6F; 
+
+    /* paper / botanical tokens */
+    --kraft: #C9A87E;
+    --kraft-dark: #A9835A;
+    --paper: #F4ECDB;
+    --paper-edge: #E6D9BC;
+    --moss: #6C7A52;
+    --moss-deep: #4E5B3B;
+    --terracotta: #B96B47;
+    --ink: #4A3B2A;
+    --ink-soft: rgba(74,59,42,0.75);
+  }
+
+  *{ box-sizing: border-box; }
+  html{ scroll-behavior: smooth; }
+
+  body{
+    font-family: 'Poppins', sans-serif;
+    color: var(--ink);
+    margin:0;
+    position: relative;
+    overflow-x: hidden;
+    background: linear-gradient(180deg,
+      var(--sky-top)     0%,
+      var(--sky-lilac)   13%,
+      var(--peach)        30%,
+      var(--dusty-rose)   48%,
+      var(--warm-orange)  66%,
+      var(--dusk-deep)    84%,
+      var(--dusk-end)     100%
+    );
+  }
+
+  body::before{
+    content:"";
+    position: fixed; inset:0;
+    pointer-events: none;
+    z-index: 1;
+    opacity: 0.25;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+  }
+
+  .font-display{ font-family: 'Playfair Display', serif; }
+  .font-hand{ font-family: 'Caveat', cursive; }
+
+  /* ---------------- petals ---------------- */
+  #petal-canvas{ position: fixed; inset:0; pointer-events:none; z-index: 45; overflow:hidden; }
+  .petal{
+    position:absolute; top:-6%;
+    border-radius: 60% 0 60% 0;
+    opacity: 0.8;
+    will-change: transform;
+    animation-name: fall;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+  }
+  @keyframes fall{
+    0%   { transform: translateY(-10vh) translateX(0) rotate(0deg); }
+    50%  { transform: translateY(50vh) translateX(18px) rotate(160deg); }
+    100% { transform: translateY(112vh) translateX(-14px) rotate(340deg); }
+  }
+  @media (prefers-reduced-motion: reduce){
+    .petal, .cloud{ animation:none !important; }
+    html{ scroll-behavior:auto; }
+  }
+
+  /* ---------------- clouds globales ---------------- */
+  .cloud-layer{
+    position:absolute; 
+    top:0; left:0; width:100%; height:100%;
+    overflow:hidden;
+    pointer-events:none;
+    z-index: 2;
+  }
+  .cloud{
+    position:absolute;
+    animation-name: drift;
+    animation-timing-function: ease-in-out;
+    animation-iteration-count: infinite;
+    will-change: transform;
+    pointer-events: none;
+  }
+  @keyframes drift{
+    0%   { transform: translateX(0); }
+    50%  { transform: translateX(38px); }
+    100% { transform: translateX(0); }
+  }
+
+  /* ---------------- floating paper sheets ---------------- */
+  .sheet{
+    background: rgba(255,253,248,0.85);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    box-shadow: 0 25px 55px -20px rgba(40,25,35,0.45);
+  }
+  .sheet-torn{
+    clip-path: polygon(
+      0% 3%, 4% 1%, 9% 3%, 14% 0.5%, 19% 2.5%, 24% 0%, 29% 2%, 34% 0.5%, 39% 2.5%,
+      44% 0.5%, 49% 2%, 54% 0%, 59% 2%, 64% 0.5%, 69% 2.5%, 74% 0.5%, 79% 2%,
+      84% 0%, 89% 2.5%, 94% 0.5%, 100% 2%,
+      100% 97%, 96% 99.5%, 91% 97.5%, 86% 100%, 81% 97.5%, 76% 99.5%, 71% 97.5%,
+      66% 99.5%, 61% 97.5%, 56% 100%, 51% 97.5%, 46% 99.5%, 41% 97.5%, 36% 100%,
+      31% 97.5%, 26% 99.5%, 21% 97.5%, 16% 100%, 11% 97.5%, 6% 99.5%, 0% 97%
+    );
+  }
+
+  .eyebrow{
+    font-family: 'Caveat', cursive;
+    font-size: 1.4rem;
+    color: var(--terracotta);
+    transform: rotate(-2deg);
+    display: inline-block;
+  }
+
+  /* ---------------- polaroid ---------------- */
+  .polaroid{
+    background: #FFFDF8;
+    padding: 12px 12px 40px 12px;
+    box-shadow: 0 12px 26px -10px rgba(74,59,42,0.35), 0 2px 4px rgba(74,59,42,0.15);
+    position: relative;
+    transition: transform .35s ease, box-shadow .35s ease;
+  }
+  .polaroid img{
+    display:block; width:100%; height:190px; object-fit:cover;
+    background: var(--paper-edge);
+    filter: sepia(0.12) saturate(1.05);
+  }
+  .polaroid .tag{
+    font-family:'Caveat', cursive;
+    text-align:center;
+    color: var(--ink);
+    font-size: 1.15rem;
+    margin-top: 8px;
+  }
+  .polaroid:hover{
+    transform: scale(1.05) rotate(0deg) !important;
+    box-shadow: 0 20px 34px -10px rgba(74,59,42,0.45);
+    z-index: 10;
+  }
+  .washi{
+    position:absolute;
+    width: 70px; height: 24px;
+    opacity: 0.85;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.15);
+  }
+  .washi::after{
+    content:""; position:absolute; inset:0;
+    background: repeating-linear-gradient(135deg, rgba(255,255,255,0.25) 0 4px, transparent 4px 8px);
+  }
+
+  /* ---------------- tulip greenhouse ---------------- */
+  .tulip-card{ cursor:pointer; transition: transform .3s ease; background:transparent; border:0; }
+  .tulip-card:hover{ transform: translateY(-8px); }
+  .tulip-card:focus-visible, .polaroid:focus-visible, .envelope:focus-visible, .hotspot:focus-visible{
+    outline: 3px solid var(--moss-deep); outline-offset: 4px;
+  }
+  .tulip-photo{
+    height: 150px;
+    width: auto;
+    object-fit: contain;
+    filter: drop-shadow(0 14px 12px rgba(74,59,42,0.35));
+    transition: transform .3s ease;
+  }
+  .tulip-card:hover .tulip-photo{ transform: scale(1.06) rotate(-2deg); }
+
+  /* ---------------- modal ---------------- */
+  .modal-overlay{
+    position: fixed; inset:0;
+    background: rgba(40,25,35,0.5);
+    backdrop-filter: blur(3px);
+    display:flex; align-items:center; justify-content:center;
+    z-index: 100; opacity:0; pointer-events:none;
+    transition: opacity .3s ease;
+  }
+  .modal-overlay.active{ opacity:1; pointer-events:auto; }
+  .modal-card{
+    background: var(--paper);
+    max-width: 440px; width: 90%;
+    padding: 34px 30px;
+    box-shadow: 0 25px 60px -15px rgba(0,0,0,0.4);
+    transform: translateY(20px) scale(0.96);
+    transition: transform .35s cubic-bezier(.2,.8,.2,1);
+    border-top: 4px solid var(--moss);
+    clip-path: polygon(1% 2%, 20% 0%, 45% 1.5%, 70% 0%, 99% 2%, 100% 30%, 99% 60%, 100% 98%, 75% 100%, 50% 99%, 25% 100%, 0% 98%, 1% 60%);
+  }
+  .modal-overlay.active .modal-card{ transform: translateY(0) scale(1); }
+
+  /* ---------------- envelope ---------------- */
+  .envelope-wrap{ position:relative; }
+  .envelope{
+    position: relative;
+    width: 320px; max-width: 90vw; height: 210px;
+    margin: 0 auto;
+    cursor: pointer;
+  }
+  .envelope-body{
+    position:absolute; inset:0;
+    border-radius: 6px;
+    overflow: hidden;
+    background-image: url("sobre-cuerpo.jpg");
+    background-size: cover;
+    background-position: center;
+    box-shadow:
+      0 25px 45px -14px rgba(40,25,35,0.5),
+      0 6px 10px -4px rgba(40,25,35,0.3);
+    z-index: 1;
+  }
+  .envelope-flap{
+    position:absolute; top:0; left:0; width:100%; height:auto;
+    display:block;
+    filter: drop-shadow(0 6px 10px rgba(40,25,35,0.4));
+    z-index: 3;
+    pointer-events: none;
+  }
+  .seal{
+    position:absolute; top:52%; left:50%; transform:translate(-50%,-50%);
+    width: 160px;
+    height: 160px;
+    z-index: 4;
+    transition: opacity .4s ease, transform .4s ease;
+    filter: drop-shadow(0 6px 12px rgba(0,0,0,0.4));
+  }
+  .envelope.open .seal{ opacity:0; transform:translate(-50%,-50%) scale(0.6) rotate(12deg); pointer-events:none; }
+
+  .letter-paper{
+    position:absolute; left:6%; bottom:-16px; width:88%;
+    background: #FFFDF6;
+    background-image: radial-gradient(rgba(74,59,42,0.03) 1px, transparent 1px);
+    background-size: 6px 6px;
+    padding: 24px 22px;
+    max-height: 0; overflow:hidden; opacity:0;
+    box-shadow: 0 -8px 25px rgba(0,0,0,0.15);
+    clip-path: polygon(
+      0% 4%, 5% 0%, 12% 3%, 20% 0%, 28% 2%, 36% 0%, 44% 3%, 52% 0%, 60% 2%,
+      68% 0%, 76% 3%, 84% 0%, 92% 2%, 100% 0%, 100% 96%, 92% 100%, 84% 97%,
+      76% 100%, 68% 97%, 60% 100%, 52% 97%, 44% 100%, 36% 97%, 28% 100%,
+      20% 97%, 12% 100%, 5% 97%, 0% 100%
+    );
+    transition: max-height .7s ease .1s, opacity .5s ease .1s, transform .7s ease .1s;
+    transform: translateY(0);
+    z-index: 5;
+  }
+  .envelope.open .letter-paper{
+    max-height: 620px; opacity:1; transform: translateY(-46px);
+  }
+
+  .hero-underline{ width:100px; height:2px; background: var(--terracotta); margin: 18px auto 0; }
+
+  /* ---------------- native audio player toggle ---------------- */
+  .music-toggle{
+    width: 54px; height: 54px; border-radius: 50%;
+    background: var(--moss);
+    box-shadow: 0 10px 20px -6px rgba(40,25,35,0.5);
+    display:flex; align-items:center; justify-content:center;
+    color:#fff; font-size: 1.3rem;
+    cursor:pointer;
+    transition: transform .3s ease;
+    border: none;
+  }
+  .music-toggle:hover{ transform: scale(1.08); }
+  .music-toggle.playing{ animation: pulse-ring 2s ease-in-out infinite; }
+  @keyframes pulse-ring{
+    0%,100%{ box-shadow: 0 10px 20px -6px rgba(40,25,35,0.5), 0 0 0 0 rgba(108,122,82,0.5); }
+    50%{ box-shadow: 0 10px 20px -6px rgba(40,25,35,0.5), 0 0 0 10px rgba(108,122,82,0); }
+  }
+
+  /* ---------------- campo final ---------------- */
+  .field-image {
+    width: 100%;
+    height: auto;
+    display: block;
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 15%, black 100%);
+    mask-image: linear-gradient(to bottom, transparent 0%, black 15%, black 100%);
+  }
+  .hotspot{
+    position:absolute;
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.55);
+    border: 2px solid rgba(255,255,255,0.9);
+    cursor:pointer;
+    animation: glow-pulse 2.4s ease-in-out infinite;
+    z-index: 5;
+  }
+  @keyframes glow-pulse{
+    0%,100%{ box-shadow: 0 0 0 0 rgba(255,255,255,0.6); }
+    50%{ box-shadow: 0 0 0 14px rgba(255,255,255,0); }
+  }
+  .field-note{
+    position:absolute;
+    max-width: 220px;
+    background: #FFFDF6;
+    padding: 16px 16px 20px;
+    font-family: 'Caveat', cursive;
+    font-size: 1.15rem;
+    color: var(--ink);
+    line-height: 1.3;
+    box-shadow: 0 14px 30px -10px rgba(0,0,0,0.45);
+    clip-path: polygon(
+      2% 8%, 8% 2%, 15% 6%, 22% 1%, 30% 5%, 38% 0%, 46% 4%, 54% 1%, 62% 5%,
+      70% 1%, 78% 4%, 86% 0%, 94% 5%, 100% 2%, 98% 30%, 100% 55%, 97% 80%,
+      100% 100%, 92% 96%, 84% 100%, 76% 96%, 68% 100%, 60% 97%, 52% 100%,
+      44% 96%, 36% 100%, 28% 97%, 20% 100%, 12% 97%, 4% 100%, 0% 70%, 2% 40%
+    );
+    opacity: 0; pointer-events:none;
+    transform: translateY(8px) scale(0.95);
+    transition: opacity .3s ease, transform .3s ease;
+    z-index: 50;
+  }
+  .field-note.active{ opacity:1; pointer-events:auto; transform: translateY(0) scale(1); }
+  .field-note .close-note{
+    position:absolute; top:4px; right:8px;
+    font-family: 'Poppins', sans-serif;
+    font-size: 0.7rem;
+    color: var(--ink-soft);
+    cursor:pointer;
+  }
+
+  .section-pad{ padding-left: 1.25rem; padding-right: 1.25rem; }
+</style>
+</head>
+
+<body>
+
+<div id="petal-canvas" aria-hidden="true"></div>
+
+<!-- Nubes distribuidas por toda la página -->
+<div class="cloud-layer" aria-hidden="true">
+  <!-- Zona Hero -->
+  <img src="nube1.png" alt="" class="cloud" style="top: 2%; left: -5%; width: 450px; animation-duration: 28s; opacity: 0.85;">
+  <img src="nube2.png" alt="" class="cloud" style="top: 10%; left: 60%; width: 550px; animation-duration: 38s; animation-delay: -5s; opacity: 0.6;">
+  
+  <!-- Zona Recuerdos -->
+  <img src="nube1.png" alt="" class="cloud" style="top: 25%; left: 10%; width: 300px; animation-duration: 35s; animation-delay: -12s; opacity: 0.5;">
+  <img src="nube2.png" alt="" class="cloud" style="top: 38%; left: 65%; width: 400px; animation-duration: 32s; animation-delay: -18s; opacity: 0.8;">
+  
+  <!-- Zona Invernadero -->
+  <img src="nube1.png" alt="" class="cloud" style="top: 52%; left: -10%; width: 500px; animation-duration: 45s; animation-delay: -25s; opacity: 0.4;">
+  <img src="nube2.png" alt="" class="cloud" style="top: 62%; left: 55%; width: 350px; animation-duration: 26s; animation-delay: -3s; opacity: 0.7;">
+
+  <!-- Zona Carta -->
+  <img src="nube1.png" alt="" class="cloud" style="top: 76%; left: 15%; width: 380px; animation-duration: 29s; animation-delay: -8s; opacity: 0.6;">
+  <img src="nube2.png" alt="" class="cloud" style="top: 80%; left: 75%; width: 280px; animation-duration: 33s; animation-delay: -15s; opacity: 0.5;">
+</div>
+
+<!-- ============ REPRODUCTOR DE AUDIO NATIVO ============ -->
+<div class="fixed bottom-6 right-6 z-[60]">
+  <button class="music-toggle" id="music-toggle" aria-label="Reproducir música de fondo">🎵</button>
+</div>
+<audio id="bg-music" loop preload="auto">
+  <!-- Asegúrate de colocar el archivo musica.mp3 en tu carpeta -->
+  <source src="musica.mp3" type="audio/mpeg">
+</audio>
+
+<!-- ============ HERO ============ -->
+<section class="relative min-h-screen flex flex-col items-center justify-center text-center px-6 py-20 overflow-hidden">
+  <div class="relative z-10 sheet sheet-torn px-8 sm:px-14 py-12 max-w-2xl mx-4">
+    <span class="eyebrow">nuestro diario botánico</span>
+    <h1 class="font-display italic text-3xl sm:text-5xl leading-tight mt-4">
+      Para la boba más linda,<br class="hidden sm:block"> de parte de tu bobo favorito
+    </h1>
+    <div class="hero-underline"></div>
+    <p class="mt-8 max-w-xl mx-auto text-sm sm:text-base text-[var(--ink-soft)] leading-relaxed">
+      Isabel, seis meses después seguimos anotando cositas en este cuaderno imaginario:
+      fotos pegadas con cinta, flores prensadas y una carta que te espera al final. 🌿
+    </p>
+  </div>
+
+  <a href="#recuerdos" class="relative z-10 mt-10 inline-flex items-center gap-2 text-sm text-[var(--moss-deep)] hover:text-[var(--terracotta)] transition-colors">
+    <span class="font-hand text-lg">baja despacito</span>
+    <span class="animate-bounce">↓</span>
+  </a>
+</section>
+
+<!-- ============ GALERÍA DE 8 POLAROIDS ============ -->
+<section id="recuerdos" class="relative section-pad py-20 z-10">
+  <div class="sheet sheet-torn max-w-5xl mx-auto px-6 sm:px-10 py-16">
+    <div class="text-center mb-16">
+      <span class="eyebrow">páginas del cuaderno</span>
+      <h2 class="font-display text-3xl sm:text-4xl mt-2">Ocho fotos, seis meses</h2>
+    </div>
+
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-x-8 gap-y-14">
+      <div class="polaroid" style="transform: rotate(-4deg);" tabindex="0">
+        <span class="washi" style="background:var(--dusty-rose); top:-14px; left:20%; transform:rotate(-8deg);"></span>
+        <img src="foto1.jpeg" alt="Recuerdo 1 con Isabel">
+        <p class="tag">el primer día</p>
+      </div>
+      <div class="polaroid" style="transform: rotate(3deg);" tabindex="0">
+        <span class="washi" style="background:var(--moss); top:-14px; left:30%; transform:rotate(6deg);"></span>
+        <img src="foto2.jpeg" alt="Recuerdo 2 con Isabel">
+        <p class="tag">tu risa favorita</p>
+      </div>
+      <div class="polaroid" style="transform: rotate(-2deg);" tabindex="0">
+        <span class="washi" style="background:var(--terracotta); top:-14px; left:15%; transform:rotate(-4deg);"></span>
+        <img src="foto3.jpeg" alt="Recuerdo 3 con Isabel">
+        <p class="tag"></p>
+      </div>
+      <div class="polaroid" style="transform: rotate(4deg);" tabindex="0">
+        <span class="washi" style="background:var(--dusty-rose); top:-14px; left:25%; transform:rotate(7deg);"></span>
+        <img src="foto4.jpeg" alt="Recuerdo 4 con Isabel">
+        <p class="tag">ese día perfecto</p>
+      </div>
+      <div class="polaroid" style="transform: rotate(2deg);" tabindex="0">
+        <span class="washi" style="background:var(--moss); top:-14px; left:20%; transform:rotate(-5deg);"></span>
+        <img src="foto5.jpeg" alt="Recuerdo 5 con Isabel">
+        <p class="tag"></p>
+      </div>
+      <div class="polaroid" style="transform: rotate(-3deg);" tabindex="0">
+        <span class="washi" style="background:var(--terracotta); top:-14px; left:30%; transform:rotate(5deg);"></span>
+        <img src="foto6.jpeg" alt="Recuerdo 6 con Isabel">
+        <p class="tag">mi favorita de todas</p>
+      </div>
+      <div class="polaroid" style="transform: rotate(3deg);" tabindex="0">
+        <span class="washi" style="background:var(--dusty-rose); top:-14px; left:18%; transform:rotate(-6deg);"></span>
+        <img src="foto7.jpeg" alt="Recuerdo 7 con Isabel">
+        <p class="tag"></p>
+      </div>
+      <div class="polaroid" style="transform: rotate(-4deg);" tabindex="0">
+        <span class="washi" style="background:var(--moss); top:-14px; left:28%; transform:rotate(4deg);"></span>
+        <img src="foto8.jpeg" alt="Recuerdo 8 con Isabel">
+        <p class="tag">hasta el próximo capítulo</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ INVERNADERO DE TULIPANES ============ -->
+<section id="invernadero" class="relative section-pad py-20 z-10">
+  <div class="sheet sheet-torn max-w-3xl mx-auto px-6 sm:px-14 py-14">
+    <div class="text-center mb-14 max-w-xl mx-auto">
+      <span class="eyebrow">tu invernadero</span>
+      <h2 class="font-display text-3xl sm:text-4xl mt-2">Tres tulipanes, tres razones</h2>
+      <p class="mt-4 text-sm text-[var(--ink-soft)]">Toca cada tulipán para descubrir su significado.</p>
+    </div>
+
+    <div class="flex flex-wrap justify-center items-end gap-10 sm:gap-16">
+      <button class="tulip-card flex flex-col items-center gap-3" data-tulip="rojo" aria-haspopup="dialog">
+        <img src="tulipan-rojo.png" alt="Tulipán rojo" class="tulip-photo">
+        <span class="font-hand text-xl">Rojo</span>
+      </button>
+      <button class="tulip-card flex flex-col items-center gap-3" data-tulip="amarillo" aria-haspopup="dialog">
+        <img src="tulipan-amarrillo_2.png" alt="Tulipán amarillo" class="tulip-photo">
+        <span class="font-hand text-xl">Amarillo</span>
+      </button>
+      <button class="tulip-card flex flex-col items-center gap-3" data-tulip="blanco" aria-haspopup="dialog">
+        <img src="tulipan-blanco.png" alt="Tulipán blanco" class="tulip-photo">
+        <span class="font-hand text-xl">Blanco</span>
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ LA CARTA ============ -->
+<section id="carta" class="relative section-pad py-24 flex flex-col items-center z-10">
+  <div class="sheet sheet-torn px-8 sm:px-14 py-12 mb-14 max-w-xl mx-4 text-center">
+    <span class="eyebrow">para ti</span>
+    <h2 class="font-display text-3xl sm:text-4xl mb-3 mt-2">Una carta antes de cerrar el diario</h2>
+    <p class="text-sm text-[var(--ink-soft)]">Toca el sobre para abrirlo</p>
+  </div>
+
+  <div class="envelope-wrap w-full">
+    <div class="envelope" id="envelope" tabindex="0" role="button" aria-expanded="false" aria-label="Abrir carta">
+      <div class="envelope-body"></div>
+      <img class="envelope-flap" src="sobre-solapa.png" alt="">
+      <img class="seal" src="sello-g.png" alt="Sello de cera">
+
+      <div class="letter-paper">
+        <p class="font-display italic text-lg mb-3 text-center">Mi Isabel,</p>
+        <p class="text-sm leading-relaxed text-[var(--ink-soft)]">
+          Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor
+          incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud
+          exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.
+        </p>
+        <p class="font-hand text-xl mt-5 text-right">Con todo mi cariño, tu bobo 💌</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CAMPO DE TULIPANES FINAL ============ -->
+<section class="relative w-full z-10" id="campo">
+  
+  <div class="relative w-full max-w-[1920px] mx-auto">
+    <img src="campo-tulipanes.jpg" alt="Campo de tulipanes" class="field-image">
+    
+    <div class="absolute inset-0 pointer-events-none" style="background: linear-gradient(180deg, transparent 0%, rgba(40,20,30,0.3) 100%);"></div>
+
+    <div class="absolute top-8 sm:top-16 left-0 w-full text-center px-6 z-10 pointer-events-none">
+      <span class="font-hand text-2xl text-white drop-shadow-md">nuestro jardín, seis meses después</span>
+      <h2 class="font-display italic text-3xl sm:text-5xl text-white drop-shadow-lg mt-2">Explora el campo</h2>
+      <p class="text-white/85 text-sm mt-3 max-w-md mx-auto drop-shadow">Toca los puntitos que brillan entre las flores</p>
+    </div>
+
+    <!-- Hotspots -->
+    <div class="hotspot" style="top:42%; left:22%;" data-note="Aquí, entre tulipanes, es donde quiero seguir plantando recuerdos contigo." tabindex="0" role="button" aria-label="Nota 1"></div>
+    <div class="hotspot" style="top:58%; left:48%;" data-note="Cada mes contigo se siente como una flor nueva abriéndose." tabindex="0" role="button" aria-label="Nota 2"></div>
+    <div class="hotspot" style="top:38%; left:70%;" data-note="Gracias por seis meses llenos de color, boba." tabindex="0" role="button" aria-label="Nota 3"></div>
+    <div class="hotspot" style="top:68%; left:78%;" data-note="Espero que este campo sea solo el comienzo de muchos más." tabindex="0" role="button" aria-label="Nota 4"></div>
+
+    <!-- Modal interior de los hotspots -->
+    <div class="field-note" id="field-note">
+      <span class="close-note" id="field-note-close">cerrar ✕</span>
+      <p id="field-note-text"></p>
+    </div>
+
+    <!-- FOOTER -->
+    <div class="absolute bottom-6 sm:bottom-10 left-0 w-full flex justify-center z-10 px-4">
+      <div class="sheet sheet-torn px-8 py-5 max-w-md text-center">
+        <p class="text-[1.1rem] text-[var(--ink)] font-hand font-semibold">seis meses, e innumerables tulipanes por venir 🌷</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ MODAL TULIPANES ============ -->
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal-card" role="dialog" aria-modal="true">
+    <h3 class="font-display text-2xl mb-3" id="modal-title"></h3>
+    <p class="text-sm leading-relaxed text-[var(--ink-soft)]" id="modal-text"></p>
+    <button id="modal-close" class="mt-6 text-xs uppercase tracking-widest text-[var(--moss-deep)] hover:text-[var(--terracotta)]">Cerrar</button>
+  </div>
+</div>
+
+<script>
+  // ---------------- Petals ----------------
+  (function(){
+    const canvas = document.getElementById('petal-canvas');
+    const colors = ['#DD8FA0', '#FBF6EA', '#E8C368'];
+    const count = window.innerWidth < 640 ? 32 : 48;
+
+    for(let i=0; i<count; i++){
+      const p = document.createElement('div');
+      p.className = 'petal';
+      const size = 7 + Math.random()*9;
+      p.style.width = size + 'px';
+      p.style.height = size * 0.75 + 'px';
+      p.style.left = Math.random()*100 + 'vw';
+      p.style.background = colors[Math.floor(Math.random()*colors.length)];
+      p.style.animationDuration = (11 + Math.random()*9) + 's';
+      p.style.animationDelay = (Math.random()*10) + 's';
+      canvas.appendChild(p);
+    }
+  })();
+
+  // ---------------- Tulip modal ----------------
+  const tulipData = {
+    rojo: {
+      title: 'Tulipán Rojo — Afecto y cuidado',
+      text: 'El rojo representa el cariño y el cuidado que crece despacio, en los detalles pequeños del día a día. Así es como te cuido a ti, Isabel: en lo simple, en lo constante.'
+    },
+    amarillo: {
+      title: 'Tulipán Amarillo — Alegría y sol',
+      text: 'El amarillo es alegría y sol. Me encanta verte bailar, esa energía tuya que ilumina todo el lugar me recuerda a la vibra de "Mamma Mia!": color, música y ganas de vivir.'
+    },
+    blanco: {
+      title: 'Tulipán Blanco — Pureza y nuevos comienzos',
+      text: 'El blanco simboliza la pureza y los nuevos comienzos. Estos seis meses han sido eso: un inicio hermoso y honesto, del que espero que sigan naciendo muchos más.'
+    }
+  };
+
+  const overlay = document.getElementById('modal-overlay');
+  const modalTitle = document.getElementById('modal-title');
+  const modalText = document.getElementById('modal-text');
+
+  document.querySelectorAll('.tulip-card').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const data = tulipData[btn.getAttribute('data-tulip')];
+      modalTitle.textContent = data.title;
+      modalText.textContent = data.text;
+      overlay.classList.add('active');
+    });
+  });
+  function closeModal(){ overlay.classList.remove('active'); }
+  document.getElementById('modal-close').addEventListener('click', closeModal);
+  overlay.addEventListener('click', (e)=>{ if(e.target===overlay) closeModal(); });
+  document.addEventListener('keydown', (e)=>{ if(e.key==='Escape'){ closeModal(); closeFieldNote(); } });
+
+  // ---------------- Envelope ----------------
+  const envelope = document.getElementById('envelope');
+  function openEnvelope(){
+    if(envelope.classList.contains('open')) return;
+    envelope.classList.add('open');
+    envelope.setAttribute('aria-expanded', 'true');
+  }
+  envelope.addEventListener('click', openEnvelope);
+  envelope.addEventListener('keydown', (e)=>{
+    if(e.key==='Enter' || e.key===' '){ e.preventDefault(); openEnvelope(); }
+  });
+
+  // ---------------- Audio Nativo (Reemplazo de YouTube) ----------------
+  const bgMusic = document.getElementById('bg-music');
+  const musicToggle = document.getElementById('music-toggle');
+  let playing = false;
+
+  function toggleMusic(){
+    if(playing){
+      bgMusic.pause();
+    } else {
+      // Usamos un bloque catch por si el navegador exige interacción previa estricta
+      bgMusic.play().catch(error => {
+        console.log("No se pudo reproducir el audio:", error);
+      });
+    }
+    playing = !playing;
+    musicToggle.textContent = playing ? '⏸' : '🎵';
+    musicToggle.classList.toggle('playing', playing);
+  }
+  
+  musicToggle.addEventListener('click', toggleMusic);
+  musicToggle.addEventListener('keydown', (e)=>{
+    if(e.key==='Enter' || e.key===' '){ e.preventDefault(); toggleMusic(); }
+  });
+
+  // ---------------- Tulip field hotspots ----------------
+  const fieldNote = document.getElementById('field-note');
+  const fieldNoteText = document.getElementById('field-note-text');
+  document.querySelectorAll('.hotspot').forEach(hs=>{
+    function openNote(){
+      fieldNoteText.textContent = hs.getAttribute('data-note');
+      fieldNote.style.top = hs.style.top;
+      fieldNote.style.left = hs.style.left;
+      fieldNote.classList.add('active');
+    }
+    hs.addEventListener('click', openNote);
+    hs.addEventListener('keydown', (e)=>{
+      if(e.key==='Enter' || e.key===' '){ e.preventDefault(); openNote(); }
+    });
+  });
+  function closeFieldNote(){ fieldNote.classList.remove('active'); }
+  document.getElementById('field-note-close').addEventListener('click', closeFieldNote);
+</script>
+
+</body>
+</html>
